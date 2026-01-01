@@ -1,0 +1,48 @@
+import { useState, useEffect } from "react";
+
+function App() {
+  const [ime, setIme] = useState("");
+  const [telefon, setTelefon] = useState("");
+  const [kontakti, setKontakti] = useState([]);
+
+  useEffect(() => {
+    const sacuvani = JSON.parse(localStorage.getItem("imenik"));
+    if (sacuvani) setKontakti(sacuvani);
+  }, []);
+
+  useEffect(() => {
+    localStorage.setItem("imenik", JSON.stringify(kontakti));
+  }, [kontakti]);
+
+  const dodajKontakt = () => {
+    if (!ime || !telefon) return;
+    setKontakti([...kontakti, { id: Date.now(), ime, telefon }]);
+    setIme("");
+    setTelefon("");
+  };
+
+  const obrisiKontakt = (id) => setKontakti(kontakti.filter((k) => k.id !== id));
+
+  return (
+    <div style={{ width: 300, margin: "50px auto", fontFamily: "Arial" }}>
+      <h2>📞 Imenik</h2>
+
+      <div style={{ display: "flex", flexDirection: "column", gap: 10, marginBottom: 20 }}>
+        <input type="text" placeholder="Ime" value={ime} onChange={(e) => setIme(e.target.value)} />
+        <input type="text" placeholder="Broj telefona" value={telefon} onChange={(e) => setTelefon(e.target.value)} />
+        <button onClick={dodajKontakt}>Dodaj</button>
+      </div>
+
+      <ul style={{ listStyle: "none", padding: 0 }}>
+        {kontakti.map((k) => (
+          <li key={k.id} style={{ display: "flex", justifyContent: "space-between", marginBottom: 8 }}>
+            <span>{k.ime} – {k.telefon}</span>
+            <button onClick={() => obrisiKontakt(k.id)}>❌</button>
+          </li>
+        ))}
+      </ul>
+    </div>
+  );
+}
+
+export default App;
